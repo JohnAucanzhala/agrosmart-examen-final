@@ -297,6 +297,11 @@ consulta a base de datos?
 respuesta que produjo tu `onErrorResume`.
 
 ```
+La clave demo de LangChain4j respondió correctamente sin errores durante mi prueba. Al ejecutar curl.exe "http://localhost:8100/api/agrosmart/publicidad?producto=Cacao%20fino%20de%20aroma&audiencia=exportadores%20europeos"
+obtuve la respuesta real del modelo: "Descubre la exquisitez del cacao fino de aroma: calidad premium para tu mercado europeo." Como no se disparó ningún error
+mi onErrorResume no llegó a activarse en esta prueba
+ero está implementado en ProductoService.generarPublicidad() para capturar fallos como timeout o cuota agotada (429)
+devolviendo el mensaje "Publicidad no disponible en este momento (NombreDeLaExcepcion)" sin propagar el error al cliente
 
 ```
 
@@ -307,18 +312,39 @@ respuesta que produjo tu `onErrorResume`.
 **6.1** Pega la salida real de tus cuatro `curl`.
 
 ```
+$ curl.exe http://localhost:8100/api/productos
+[{"id":1,"nombre":"CACAO FINO DE AROMA ARRIBA","categoria":"Cacao","precioUsd":145.50,"correosNotificacion":["ventas@agrosmart.ec"]},{"id":2,"nombre":"CACAO ORGANICO EN GRANO","categoria":"Cacao","precioUsd":210.00,"correosNotificacion":["exportaciones@agrosmart.ec","calidad@agrosmart.ec"]},{"id":3,"nombre":"CACAO CCN-51 TOSTADO","categoria":"Cacao","precioUsd":98.75,"correosNotificacion":["comercial@agrosmart.ec"]}]
 
+$ curl.exe http://localhost:8100/api/productos/1
+{"id":1,"nombre":"Cacao fino de aroma Arriba","categoria":"Cacao","precioUsd":145.50,"correosNotificacion":["ventas@agrosmart.ec"]}
+
+$ curl.exe -i http://localhost:8100/api/productos/9999
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+{"timestamp":"2026-07-31T05:33:11.011Z","path":"/api/productos/9999","status":404,"error":"Not Found","message":"Producto no encontrado con id: 9999", ...}
+
+$ curl.exe "http://localhost:8100/api/agrosmart/publicidad?producto=Cacao%20fino%20de%20aroma&audiencia=exportadores%20europeos"
+"Descubre la exquisitez del cacao fino de aroma: calidad premium para tu mercado europeo."
 ```
 
 **6.2** ¿Cómo lograste que el id inexistente responda **404** y no 500?
 
+>anoté mi clase ProductoNoEncontradoException con @ResponseStatus(HttpStatus.NOT_FOUND)
+> cuando el flujo reactivo de buscarPorId() llega a switchIfEmpty(Mono.error(new ProductoNoEncontradoException(id)))
+> spring WebFlux detecta esa anotación en la excepción y traduce automáticamente la respuesta HTTP al código 404
+> sin que yo tenga que capturar el error manualmente en el controller
 >
 
 **6.3** ¿Qué pasaría si tu controlador devolviera `List<Producto>` en lugar de
 `Flux<Producto>`? ¿Seguiría compilando? ¿Seguiría siendo no bloqueante?
 
->
-
+>no compilaría, porque mi método obtenerProductosComercializables() en ProductoService devuelve un Flux<Producto>
+> no un List<Producto>; convertir uno en otro requeriria llamar a algo como .collectList().block()
+> o cual introduciria un bloqueo explicito del hilo para materializar la lista completa antes de responder
+> aunque de alguna forma lograra que compilara, dejaria de ser no bloqueante: el hilo que atiende la peticion HTTP
+> quedaria esperando a que todos los elementos del Flux se completen antes de poder construir la List
+> perdiendo la ventaja de streaming progresivo de WebFlux y arriesgando bloquear el event loop de Netty si ese block() se ejecuta ahi
+> 
 ---
 
 ## Fase 7 — Pruebas unitarias
