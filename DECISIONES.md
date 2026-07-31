@@ -251,23 +251,47 @@ qué no son intercambiables en esos dos lugares?
 **5.1** Pega tu interfaz `AgroSmartAIService` completa.
 
 ```java
+package ec.edu.espe.agrosmart.service;
+
+import dev.langchain4j.service.SystemMessage;
+import dev.langchain4j.service.UserMessage;
+import dev.langchain4j.service.V;
+import dev.langchain4j.service.spring.AiService;
+
+@AiService
+public interface AgroSmartAIService {
+
+    @UserMessage("""
+            Redacta una frase publicitaria de máximo 100 caracteres para vender \
+            {{producto}} dirigido a {{audiencia}}.""")
+    String generarPublicidad(@V("producto") String producto,
+                             @V("audiencia") String audiencia);
+}
 
 ```
 
 **5.2** ¿Qué hace `@V("producto")` y qué pasaría si lo quitaras dejando solo el
 parámetro?
 
->
+>@V("producto") mapea el parámetro Java producto al placeholder {{producto}} dentro del prompt de @UserMessage
+> si lo quitara, LangChain4j no sabría con qué nombre de variable asociar ese parámetro dentro de la plantilla del prompt
+> y lanzaría un error en tiempo de ejecución al no poder resolver {{producto}}
 
 **5.3** ¿En qué archivo y con qué líneas configuraste el modelo? ¿Por qué **no** hizo
 falta declarar un `@Bean`?
 
->
+>esta configurado el modelo en src/main/resources/application-prod.properties, con las líneas langchain4j.open-ai.chat-model.api-key=demo, langchain4j.open-ai.chat-model.model-name=gpt-4o-mini y langchain4j.open-ai.chat-model.timeout=30s
+> No hizo falta declarar un @Bean porque el starter langchain4j-open-ai-spring-boot-starter autoconfigura el ChatModel a partir de esas properties
+> y @AiService en mi interfaz le indica a Spring que genere automáticamente la implementación como un bean inyectable
+> 
 
 **5.4** ¿Por qué la llamada a la IA también necesita `boundedElastic`, si no es una
 consulta a base de datos?
 
->
+>Porque la llamada a la IA también es una operación bloqueante: es una petición HTTP síncrona al proveedor del modelo (OpenAI)
+> y el hilo que la ejecuta queda esperando la respuesta igual que con JDBC
+> Si corriera en el event loop de Netty, bloquearía ese hilo compartido durante toda la espera de red
+> degradando el resto de peticiones concurrentes de la aplicación
 
 **5.5** Si tu proveedor devolvió un error durante el examen, pega el mensaje real y la
 respuesta que produjo tu `onErrorResume`.
