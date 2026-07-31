@@ -189,6 +189,16 @@ El producto original que entra como parametro queda intacto; A_MAYUSCULAS simple
 **4.1** Pega tu método `obtenerProductosComercializables()` completo.
 
 ```java
+ public Flux<Producto> obtenerProductosComercializables() {
+        return Mono.fromCallable(repository::findAll)
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable)
+                .map(ProductoMapper::toDominio)
+                .map(ProductoFilters.A_MAYUSCULAS)
+                .filter(ProductoFilters.IS_VALID)
+                .doOnNext(ProductoFilters.LOG_PRODUCTO)
+                .defaultIfEmpty(PRODUCTO_GENERICO);
+    }
 
 ```
 
@@ -196,22 +206,43 @@ El producto original que entra como parametro queda intacto; A_MAYUSCULAS simple
 `.subscribeOn(Schedulers.boundedElastic())` de ese método? Si lo probaste, indica qué
 hilo aparecía en el log antes y después.
 
->
+>Si elimino .subscribeOn(Schedulers.boundedElastic()), la llamada bloqueante a repository.findAll() se ejecutaria en el mismo hilo donde se suscribe el flujo
+> que en una aplicacion WebFlux es uno de los hilos del event loop de Netty (del tipo reactor-http-nio-N)
+> Como JDBC/Hibernate bloquea ese hilo mientras espera la respuesta de PostgreSQL
+> ese hilo del event loop quedaria congelado durante toda la consulta, y como Netty maneja muchas peticiones concurrentes con muy pocos hilos de event loop
+> esto degradaria la capacidad de respuesta de TODA la aplicacion, no solo de esta peticion
+> con boundedElastic() en cambio, la consulta bloqueante se aisla en un pool de hilos separado
+> especialmente pensado para tareas bloqueantes, dejando el event loop libre
+> 
 
 **4.3** ¿Por qué `Mono.fromCallable(...)` y no `Mono.just(repository.findAll())`?
 (pista: cuándo se ejecuta cada uno)
 
+>Mono.just(repository.findAll()) ejecutaria repository.findAll() de forma inmediata y eager, en el momento en que se construye la cadena reactiva antes incluso de que alguien se suscriba
+> porque Java evalua el argumento de un metodo antes de invocarlo
+> eso significa que la consulta bloqueante a la base de datos correria en el hilo que esta ensamblando el pipeline reactivo
+> sin ningun control sobre en que hilo ocurre, rompiendo el proposito de subscribeOn. Mono.fromCallable(...) en cambio recibe una funcion (un Callable)
+> que solo se invoca cuando el Mono es suscrito, lo que permite que subscribeOn(Schedulers.boundedElastic())
+> controle en que hilo se ejecuta esa invocacion diferida
 >
 
 **4.4** En **tu** código, ¿dónde usaste `defaultIfEmpty` y dónde `switchIfEmpty`, y por
 qué no son intercambiables en esos dos lugares?
 
->
+>Use defaultIfEmpty(PRODUCTO_GENERICO) en obtenerProductosComercializables(), y switchIfEmpty(Mono.error(...))
+> en buscarPorId(). No son intercambiables porque defaultIfEmpty solo acepta un valor fijo
+> ya construido de antemano (me sirve porque PRODUCTO_GENERICO es constante)
+> switchIfEmpty en cambio recibe un Publisher completo, lo que me permite construir dinamicamente
+> el error con el id especifico de la busqueda, algo que defaultIfEmpty no puede hacer
+> 
 
 **4.5** ¿Por qué `doOnNext` no sirve para transformar el elemento, si aparentemente
 "recibe" el producto?
 
->
+>Porque doOnNext recibe un Consumer, que retorna void: solo ejecuta un efecto secundario (mi log) pero no puede devolver un valor nuevo
+> el elemento sigue el flujo intacto, sin modificarse. Para transformar
+> necesito map, que recibe una Function y sí devuelve un valor distinto
+> 
 
 ---
 
