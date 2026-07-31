@@ -28,6 +28,13 @@ out/
 .sts4-cache
 bin/
 
+# --- NetBeans ---
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
 # --- VS Code ---
 .vscode/
 
@@ -35,6 +42,8 @@ bin/
 .DS_Store
 Thumbs.db
 
-# --- Secretos: nunca subir claves reales ---
+HELP.md
+
+# ---  claves reales ---
 *.env
 application-local.properties
