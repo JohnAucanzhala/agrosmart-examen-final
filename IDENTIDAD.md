@@ -18,12 +18,12 @@ Sean `NN` los **dos últimos dígitos** de mi cédula. No hay cálculos: se copi
 se busca en una tabla.
 
 | # | Parámetro | Cómo se obtiene | Mi valor |
-|:---:|-----------|-----------------|----------|
-| — | `NN` | los 2 últimos dígitos de mi cédula | | 00
-| 1 | Nombre de la tabla | `tbl_productos_base_` + `NN` | | tbl_productos_base_00
-| 2 | Puerto | `81` + `NN` | | 8100
-| 3 | Categoría | según el **último dígito** (tabla de abajo) | | Cacao
-| — | Audiencia para el prompt de IA | según la categoría | | 	exportadores europeos
+|:---:|-----------|-----------------|---------|
+| — | `NN` | los 2 últimos dígitos de mi cédula | 00      | 
+| 1 | Nombre de la tabla | `tbl_productos_base_` + `NN` | tbl_productos_base_00        | 
+| 2 | Puerto | `81` + `NN` |         | 8100
+| 3 | Categoría | según el **último dígito** (tabla de abajo) | Cacao        | 
+| — | Audiencia para el prompt de IA | según la categoría |    exportadores europeos     | 	
 
 **Tabla de categorías:**
 
