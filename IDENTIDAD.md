@@ -50,10 +50,10 @@ se busca en una tabla.
 > incógnito antes de cerrar la entrega — si no abre sin tu sesión iniciada, equivale a no
 > haberlo entregado y C8 se califica en nivel 1.
 
-- **Enlace al video (5 min, cámara + pantalla):**
+- **Enlace al video (5 min, cámara + pantalla):** https://youtu.be/a8V5dNWZw68
 - **Plataforma:**      Youtube            <!-- Drive institucional / OneDrive / YouTube no listado -->
-- **Acceso verificado en incógnito:**   ☐ Sí
-- **Duración real:**
+- **Acceso verificado en incógnito:**    Sí verificado
+- **Duración real:** 5.28
 
 ---
 
