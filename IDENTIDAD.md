@@ -4,11 +4,11 @@
 > sincrónica** del examen. Toma menos de 5 minutos y es lo único con horario fijo:
 > después trabajas a tu ritmo hasta el plazo del día siguiente.
 
-- **Nombre completo:**
-- **Cédula:**
-- **NRC:**
-- **Nonce del examen:**            <!-- código publicado por el docente en la sesión -->
-- **Fecha y hora de inicio:**      <!-- formato: 2026-XX-XX HH:MM -->
+- **Nombre completo:** John Aucanzhala Anderson Criollo
+- **Cédula:** 1753759800
+- **NRC:** 30405
+- **Nonce del examen:**  AGS-2026          <!-- código publicado por el docente en la sesión -->
+- **Fecha y hora de inicio:**  30-07-2026  20:40   <!-- formato: 2026-XX-XX HH:MM -->
 
 ---
 
@@ -19,11 +19,11 @@ se busca en una tabla.
 
 | # | Parámetro | Cómo se obtiene | Mi valor |
 |:---:|-----------|-----------------|----------|
-| — | `NN` | los 2 últimos dígitos de mi cédula | |
-| 1 | Nombre de la tabla | `tbl_productos_base_` + `NN` | |
-| 2 | Puerto | `81` + `NN` | |
-| 3 | Categoría | según el **último dígito** (tabla de abajo) | |
-| — | Audiencia para el prompt de IA | según la categoría | |
+| — | `NN` | los 2 últimos dígitos de mi cédula | | 00
+| 1 | Nombre de la tabla | `tbl_productos_base_` + `NN` | | tbl_productos_base_00
+| 2 | Puerto | `81` + `NN` | | 8100
+| 3 | Categoría | según el **último dígito** (tabla de abajo) | | Cacao
+| — | Audiencia para el prompt de IA | según la categoría | | 	exportadores europeos
 
 **Tabla de categorías:**
 
@@ -51,7 +51,7 @@ se busca en una tabla.
 > haberlo entregado y C8 se califica en nivel 1.
 
 - **Enlace al video (5 min, cámara + pantalla):**
-- **Plataforma:**                  <!-- Drive institucional / OneDrive / YouTube no listado -->
+- **Plataforma:**      Youtube            <!-- Drive institucional / OneDrive / YouTube no listado -->
 - **Acceso verificado en incógnito:**   ☐ Sí
 - **Duración real:**
 
@@ -63,4 +63,4 @@ Declaro que este repositorio es de mi autoría individual, que sustentaré oralm
 decisión de diseño que contiene, y que el historial de commits refleja fielmente el
 proceso de desarrollo que realicé.
 
-**Firma (nombre completo):**
+**Firma (nombre completo):** John Aucanzhala Anderson Criollo 
