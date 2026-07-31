@@ -17,10 +17,10 @@
 
 ## Datos
 
-- **Nombre:**
-- **Cédula:**
-- **NN (dos últimos dígitos):**
-- **Categoría asignada (según el último dígito):**
+- **Nombre:** John Aucanzhala Anderson Criollo
+- **Cédula:** 1753759800
+- **NN (dos últimos dígitos):** 00
+- **Categoría asignada (según el último dígito):** 00
 
 ---
 
@@ -28,23 +28,38 @@
 
 **1.1** ¿Qué archivo activa el perfil `prod` y qué línea exacta lo hace?
 
->
+>el archivo es src/main/resources/application.properties activa el perfil con la línea spring.profiles.active=prod
 
 **1.2** Pega la línea del log de arranque donde se ve tu puerto y el perfil activo.
 
-```
+```2026-07-30T22:15:27.652-05:00  INFO 28160 --- [agrosmart] [  restartedMain] e.e.espe.agrosmart.AgrosmartApplication  : The following 1 profile is active: "prod" 
+2026-07-30T22:15:39.262-05:00  INFO 28160 --- [agrosmart] [  restartedMain] o.s.boot.reactor.netty.NettyWebServer    : Netty started on port 8100 (http)
 
 ```
+
 
 **1.3** ¿Qué habría pasado si dejabas `ddl-auto=create-drop` en lugar de `update`?
 Responde pensando en tus datos sembrados.
 
->
+>Con create-drop, Hibernate habría borrado la tabla tbl_productos_base_00 
+> completa cadela vez que la aplicación se detuviera, y la habría vuelto a crear 
+> vacía en el siguiente arranque. Eso significa que perdería mi siembra de 5 productos 
+> (3 válidos y 2 inválidos) cada vez que reiniciara la app, y tendría que depender totalmente 
+> de que el CommandLineRunner se ejecutara de nuevo en cada arranque para repoblar los datos. 
+> Ahora con update en cambio, Hibernate solo ajusta el esquema si detecta cambios en las entidades, 
+> pero conserva los datos existentes entre reinicios.
+> 
 
 **1.4** ¿Levantaste PostgreSQL con `compose.yaml` (Opción A) o con una instalación local
 (Opción B)? ¿Qué ventaja tiene la que elegiste?
 
->
+>Levanté PostgreSQL con la Opción A, usando compose.yaml y el módulo spring-boot-docker-compose.
+> La ventaja principal es que no necesito instalar ni gestionar PostgreSQL manualmente: Spring Boot detecta el archivo compose.yaml al arrancar,
+> crea y levanta el contenedor agrosmart-postgres automáticamente, e inyecta la URL, usuario y contraseña sin que yo tenga que declarar spring.datasource.* a mano.
+> Además, la base queda aislada de cualquier otra instalación de PostgreSQL que pudiera existir en mi máquina,
+> lo cual fue clave porque tuve un conflicto real: tenía un servicio nativo de PostgreSQL corriendo en Windows (postgres.exe, PID 8564)
+> que competía por el puerto 5432 con mi contenedor Docker, causando errores de autenticación hasta que detuve ese servicio.
+> 
 
 ---
 
