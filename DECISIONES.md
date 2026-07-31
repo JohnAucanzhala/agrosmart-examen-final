@@ -352,28 +352,60 @@ $ curl.exe "http://localhost:8100/api/agrosmart/publicidad?producto=Cacao%20fino
 **7.1** Pega la salida real de tus pruebas (`./mvnw test` o `./gradlew test`).
 
 ```
+[INFO] Running ec.edu.espe.agrosmart.domain.ProductoFiltersTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.129 s
+[INFO] Running ec.edu.espe.agrosmart.domain.ProductoTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s
+[INFO] Running ec.edu.espe.agrosmart.service.ProductoServiceTest
+Producto procesado -> id: 1, nombre: CACAO FINO DE AROMA ARRIBA
+Producto procesado -> id: 2, nombre: CACAO ORGANICO EN GRANO
+Producto procesado -> id: 3, nombre: CACAO CCN-51 TOSTADO
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.594 s
+[INFO] Running ec.edu.espe.agrosmart.service.PublicidadServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s
 
+[INFO] Results:
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
 ```
 
 **7.2** ¿Cuántos productos espera tu `expectNextCount(...)` y por qué ese número
 concreto? Relaciónalo con tu semilla.
 
->
+>Mi expectNextCount(3) espera exactamente 3 productos, porque mi semilla de datos siembra 3 productos validos
+> (precio mayor a 0 y con correos) y 2 invalidos (uno con precio en 0 y otro con lista de correos vacia)
+> tal como exige el reparto fijo de 3 validos + 2 invalidos para toda la categoria Cacao. Como obtenerProductosComercializables()
+> filtra con IS_VALID antes de emitir, solo los 3 validos llegan al final del flujo
+> 
 
 **7.3** ¿Por qué mockeaste `ProductoRepository` en lugar de dejar que la prueba consulte
 PostgreSQL?
 
+>Mockeé ProductoRepository con Mockito.mock(ProductoRepository.class) porque una prueba unitaria debe ser rapida, aislada y repetible
+> sin depender de infraestructura externa como una base de datos real. Si la prueba consultara PostgreSQL directamente
+> dependeria de que Docker estuviera corriendo, de la conectividad de red, y del estado exacto de los datos en ese momento, lo cual la haria fragil e inestable
+> con el mock controlo exactamente que devuelve findAll() o findById(), aislando la logica que realmente quiero probar: el pipeline reactivo de ProductoService
 >
 
 **7.4** ¿Qué demuestra `assertNotSame` que `assertEquals` **no** demuestra en tu prueba
 de copia defensiva?
 
->
+>assertEquals solo verifica que dos objetos sean iguales segun su metodo equals() (o su contenido), pero no dice nada
+> sobre si son la misma referencia en memoria. assertNotSame en cambio verifica explicitamente que correos y producto.getCorreosNotificacion()
+> sean referencias distintas, demostrando que mi getter realmente devolvio una copia nueva y no la lista original
+> si solo usara assertEquals, dos listas con el mismo contenido pasarian la prueba aunque
+> el getter devolviera directamente la referencia interna sin copiar, lo cual dejaria la copia defensiva sin verificar de verdad
+> 
 
 **7.5** ¿Por qué una prueba de un `Flux` que no llama a `verifyComplete()` (o a
 `verify()`) no está probando nada?
 
->
+>porque StepVerifier construye una secuencia de expectativas (expectNext, expectError, etc.) pero esas expectativas no se ejecutan
+> realmente hasta que se llama a verifyComplete() o verify(), que son los metodos que suscriben al Flux/Mono
+> y disparan la verificacion real de la secuencia contra lo que efectivamente se emitio. Sin esa llamada final
+> el StepVerifier.create(...) solo queda configurado pero nunca se suscribe al publisher
+> por lo que el flujo reactivo ni siquiera se ejecuta y la prueba pasaria en verde sin haber comprobado nada en absoluto
+> 
 
 ---
 
