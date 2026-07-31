@@ -414,20 +414,51 @@ de copia defensiva?
 **8.1** Pega tu `git log --oneline --graph --all`.
 
 ```
+*   7600a9c (HEAD -> feature/documentacion, origin/main, origin/HEAD, main) Merge pull request #7 from JohnAucanzhala/feature/pruebas
+|\  
+| * 1f0a55f (origin/feature/pruebas, feature/pruebas) test: agrega pruebas del modelo, logica funcional, flujo reactivo e ia
+* | d025343 Merge pull request #6 from JohnAucanzhala/feature/api-reactiva
+|\| 
+| * 9d6257e (origin/feature/api-reactiva, feature/api-reactiva) feat: expone endpoints reactivos y de publicidad
+* | 8b5ec94 Merge pull request #5 from JohnAucanzhala/feature/ia-langchain4j
+|\| 
+| * b6abb77 (origin/feature/ia-langchain4j, feature/ia-langchain4j) feat: integra langchain4j para publicidad de productos
+* | 582d031 Merge pull request #4 from JohnAucanzhala/feature/servicio-reactivo
+|\| 
+| * e909bb2 (origin/feature/servicio-reactivo, feature/servicio-reactivo) feat: implementa servicio reactivo con boundedElastic y operadores
+* | 8616be3 Merge pull request #3 from JohnAucanzhala/feature/modelo-inmutable
+|\| 
+| * 6c79481 (origin/feature/modelo-inmutable, feature/modelo-inmutable) feat: agrega modelo inmutable de producto y logica funcional
+* | 4e70838 Merge pull request #2 from JohnAucanzhala/feature/persistencia-jpa
+|\| 
+| * ba2d5eb (origin/feature/persistencia-jpa, feature/persistencia-jpa) feat: agrega entidad jpa de productos y si:
 
 ```
 
 **8.2** ¿Qué fase te tomó más tiempo del previsto y por qué?
 
->
+>La Fase 1 me tomó más tiempo del previsto
+> el problema no fue de configuración de Spring sino de infraestructura: tenía un servicio nativo de PostgreSQL corriendo en Windows (postgres.exe)
+> que competía por el puerto 5432 con mi contenedor Docker de agrosmart-postgres, causando errores de autenticación intermitentes aunque mis credenciales en compose.yaml eran correctas
+> tuve que diagnosticar con netstat -ano y tasklist para identificar el proceso conflictivo, y detener el servicio de Windows
+> para liberar el puerto. Ese diagnóstico de infraestructura tomó más tiempo que la configuración de Spring en sí
+> 
 
 **8.3** Si tuvieras 30 minutos más, ¿qué mejorarías **primero** de tu entrega y por qué
 esa y no otra?
 
->
+>primero mejoraría el manejo de errores del endpoint /api/productos/{id}, específicamente ocultando el stacktrace completo
+> que actualmente se expone en la respuesta 404 (agregando server.error.include-stacktrace=never en application-prod.properties)
+> elegiría esto primero porque es una práctica de seguridad básica: exponer trazas de pila completas en producción revela
+> detalles internos de la aplicación que podrían ser aprovechados, y es una corrección rápida y de alto impacto comparada con otras mejoras más cosméticas
+> 
 
 **8.4** Declara honestamente qué herramientas consultaste durante el examen
 (documentación, apuntes, asistentes de IA) y para qué. **Esta declaración no descuenta
 puntaje**; su omisión o falsedad sí constituye falta de honestidad académica.
 
+>si utilize gemini para consultas como pueden ser, de error del docker que no podia
+> hacer lo del contenedor , y sobretodo algunas dependencias tenia error al descargarlas que me toca consultar
+> tambien para mejorar la redaccion de mis respuestas a las preguntas por cada fase
 >
+> 
