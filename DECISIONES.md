@@ -129,25 +129,58 @@ lo fuera? (piensa en la restricción `unique` de `nombre_producto`)
 **3.1** ¿Por qué tienes **dos** clases (`ProductoEntity` y `Producto`) en lugar de una?
 ¿Qué te impide hacer inmutable directamente la entidad de Hibernate?
 
->
+>Tengo dos clases porque cada una cumple una responsabilidad distinta
+> ProductoEntity es la clase del ORM: Hibernate exige que tenga un constructor vacío y setters
+> porque así es como reconstruye los objetos al leerlos desde la base de datos
+> Eso es incompatible con la inmutabilidad, que requiere atributos final sin setters y toda la informacion inicializada de una sola vez en el constructor
+> Por eso separo: ProductoEntity se queda mutable para satisfacer a Hibernate
+> y Producto es mi modelo de dominio 100% inmutable construido a partir de la entidad mediante
+> ProductoMapper.toDominio() Lo que me impide hacer inmutable directamente la entidad
+>es justamente esa dependencia de Hibernate del constructor vacio y los setters para materializar el objeto
+> 
 
 **3.2** Escribe el código exacto de **tus dos** copias defensivas e indica en qué línea
 está cada una.
 
-```java
+```
+java
+// Copia defensiva de ENTRADA (constructor), linea 23 de Producto.java:
+this.correosNotificacion = new ArrayList<>(correosNotificacion);
+
+// Copia defensiva de SALIDA (getter), linea 44 de Producto.java:
+public List<String> getCorreosNotificacion() {
+    return Collections.unmodifiableList(new ArrayList<>(correosNotificacion));
+}
 
 ```
 
 **3.3** ¿Por qué la copia defensiva **solo en el getter** no sería suficiente? Describe
 el ataque concreto que quedaría abierto sobre **tu** clase.
 
->
+>Si solo copiara en el getter pero no en el constructor, el ataque quedaria abierto en el momento de la construccion
+> alguien podria crear una List<String> mutable, pasarla al constructor de Producto
+> y como el constructor guardaria esa misma referencia sin copiarla
+> quien tiene la lista original podria seguir mutandola desde afuera despues de construir el objeto
+> y esa mutacion se reflejaria directamente en el estado interno de mi producto
+> aunque el getter despues devuelva una copia de solo lectura
+> la inmutabilidad se rompe en el punto de entrada no en el de salida, por eso necesito ambas copias
 
 **3.4** ¿Cómo implementaste `A_MAYUSCULAS` para no mutar el `Producto` recibido?
 
 ```java
+public static final Function<Producto, Producto> A_MAYUSCULAS = producto ->
+        new Producto(
+                producto.getId(),
+                producto.getNombre().toUpperCase(),
+                producto.getCategoria(),
+                producto.getPrecioUsd(),
+                producto.getCorreosNotificacion()
+        );
 
 ```
+No muto el producto recibido porque Producto no tiene setters: la unica forma de "cambiarlo" es construir una instancia completamente nueva con new Producto(...)
+copiando todos los campos del original excepto el nombre, al que le aplico .toUpperCase()
+El producto original que entra como parametro queda intacto; A_MAYUSCULAS simplemente devuelve una referencia distinta
 
 ---
 
